@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030508">
+  <title>BB LOCK CHAIN</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030508;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 600px;
+      overflow: hidden;
+      background: #030508;
+      isolation: isolate;
+    }
+
+    .background {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Small circular center emblem */
+    .enter-button {
+      position: absolute;
+      left: 50%;
+      top: 65%;
+      width: min(34vw, 170px);
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border: none;
+      border-radius: 50%;
+      overflow: hidden;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      perspective: 1000px;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 5;
+    }
+
+    .coin {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .emblem {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .enter-button.spinning {
+      pointer-events: none;
+    }
+
+    .enter-button.spinning .coin {
+      animation: coinSpin 6s cubic-bezier(.55,.02,.82,.38) forwards;
+    }
+
+    @keyframes coinSpin {
+      0%   { transform: rotateY(0deg); }
+      12%  { transform: rotateY(90deg); }
+      25%  { transform: rotateY(180deg); }
+      43%  { transform: rotateY(540deg); }
+      65%  { transform: rotateY(900deg); }
+      82%  { transform: rotateY(1260deg); }
+      100% { transform: rotateY(1800deg); }
+    }
+
+    .welcome {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #030508;
+      color: #f4fbff;
+      font-size: clamp(28px, 8vw, 48px);
+      font-weight: 800;
+      letter-spacing: 8px;
+      text-shadow: 0 0 20px #078dff;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .8s ease;
+      z-index: 10;
+    }
+
+    .welcome.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (min-width: 601px) {
+      .screen {
+        height: min(100dvh, 1067px);
+        aspect-ratio: 9 / 16;
+      }
+
+      .enter-button {
+        width: min(28%, 170px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .enter-button.spinning .coin {
+        animation-duration: 1ms;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="screen">
+
+    <img
+      class="background"
+      src="./public/file_0000000006ec821198cb1224c21e7e77.png"
+      alt=""
+      draggable="false"
+    >
+
+    <button
+      class="enter-button"
+      id="enterButton"
+      type="button"
+      aria-label="Enter BB LOCK CHAIN"
+    >
+      <span class="coin">
+        <img
+          class="emblem"
+          src="./public/bb-mask-1.png"
+          alt=""
+          draggable="false"
+        >
+      </span>
+    </button>
+
+    <section class="welcome" id="welcome" aria-live="polite">
+      WELCOME
+    </section>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    const button = document.getElementById("enterButton");
+    const welcome = document.getElementById("welcome");
+
+    let started = false;
+
+    button.addEventListener("click", () => {
+      if (started) return;
+
+      started = true;
+      button.classList.add("spinning");
+
+      button.addEventListener("animationend", () => {
+        button.style.display = "none";
+        welcome.classList.add("show");
+
+        if ("speechSynthesis" in window) {
+          const voice = new SpeechSynthesisUtterance("Welcome");
+          voice.lang = "en-US";
+          voice.pitch = 0.25;
+          voice.rate = 0.82;
+          voice.volume = 1;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(voice);
+        }
+      }, { once: true });
+    });
+  </script>
+</body>
+</html>
