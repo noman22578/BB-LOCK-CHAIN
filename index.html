@@ -241,7 +241,88 @@
         >
       </span>
     </button>
+<section class="welcome" id="welcome" aria-live="polite">
 
+      <!-- TOR CODE ART LOGO -->
+      <svg class="tor-logo-svg" viewBox="0 0 520 620"
+           xmlns="http://www.w3.org/2000/svg"
+           role="img" aria-label="TOR-inspired code art onion">
+
+        <defs>
+          <linearGradient id="torBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#d8a4ff"/>
+            <stop offset="48%" stop-color="#9b59c9"/>
+            <stop offset="100%" stop-color="#54206f"/>
+          </linearGradient>
+
+          <linearGradient id="torStem" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#b8ef72"/>
+            <stop offset="100%" stop-color="#397c36"/>
+          </linearGradient>
+
+          <clipPath id="onionClip">
+            <path d="M260 145
+              C220 145 170 190 125 270
+              C80 350 110 435 190 485
+              C220 505 245 520 260 535
+              C275 520 300 505 330 485
+              C410 435 440 350 395 270
+              C350 190 300 145 260 145Z"/>
+          </clipPath>
+        </defs>
+
+        <g fill="none" stroke="url(#torStem)" stroke-width="7"
+           stroke-linecap="round">
+          <path d="M255 155 C220 100 235 55 280 20"/>
+          <path d="M260 155 C265 95 300 55 335 35"/>
+          <path d="M245 160 C205 120 190 85 200 55"/>
+        </g>
+
+        <g clip-path="url(#onionClip)"
+           fill="url(#torBody)"
+           font-family="monospace"
+           font-size="12"
+           font-weight="bold">
+          <text x="80" y="190">fn main() import tor socket crypto</text>
+          <text x="80" y="207">node relay hidden_service onion</text>
+          <text x="80" y="224">socket socks5 private_key encrypt</text>
+          <text x="80" y="241">circuit build route hash secure</text>
+          <text x="80" y="258">tor_service onion_routing protocol</text>
+          <text x="80" y="275">pub key private key handshake</text>
+          <text x="80" y="292">network relay node cryptography</text>
+          <text x="80" y="309">secure channel encrypted payload</text>
+          <text x="80" y="326">hidden service anonymous routing</text>
+          <text x="80" y="343">circuit relay onion encryption</text>
+          <text x="80" y="360">sha256 signature verify identity</text>
+          <text x="80" y="377">secure socket node transport</text>
+          <text x="80" y="394">privacy network encrypted data</text>
+          <text x="80" y="411">tor protocol relay connection</text>
+          <text x="80" y="428">anonymous routing cryptographic key</text>
+          <text x="80" y="445">onion service secure connection</text>
+          <text x="80" y="462">privacy security network relay</text>
+          <text x="80" y="479">encrypted hidden service protocol</text>
+        </g>
+
+        <g fill="none" stroke="#a98abb" stroke-width="2"
+           stroke-linecap="round" opacity=".85">
+          <path d="M260 525 C230 555 220 580 205 600"/>
+          <path d="M260 525 C245 565 250 585 245 610"/>
+          <path d="M260 525 C280 560 290 585 310 605"/>
+          <path d="M260 525 C220 550 190 555 165 570"/>
+          <path d="M260 525 C300 550 330 560 355 575"/>
+          <path d="M260 525 C260 565 275 590 270 615"/>
+        </g>
+      </svg>
+
+      <div class="tor-notice">
+        <h2>TOR NETWORK SECURITY NOTICE</h2>
+        <p>ACCESS WITHOUT TOR IS NOT RECOMMENDED.</p>
+        <p>YOUR PRIVACY AND NETWORK SECURITY MAY BE AT RISK WHEN ACCESSING THIS SERVICE WITHOUT TOR.</p>
+        <p>RECOMMENDATION: USE THE OFFICIAL TOR BROWSER FOR PRIVACY-FOCUSED ACCESS.</p>
+        <p class="tor-footer">BB LOCK CHAIN — PRIVACY &amp; SECURITY NOTICE</p>
+      </div>
+
+</section>
 
   </main>
 
