@@ -267,6 +267,7 @@
   }
 
   function assertReady() {
+    // Check Layer 2 internal readiness first.
     if (
       !state.ready ||
       state.locked ||
@@ -278,7 +279,22 @@
         "LEDGER DETECTIVE is locked."
       );
     }
+
+    // Re-read the current Layer 1 security report.
+    const report = readLayer1Report();
+
+    // Fail closed if Layer 1 is no longer ready.
+    if (!isLayer1ReportReady(report)) {
+      fail(
+        "Layer 1 readiness verification failed during operation."
+      );
+
+      throw new Error(
+        "LEDGER DETECTIVE locked: Layer 1 verification failed."
+      );
+    }
   }
+
 
   function readLayer1Report() {
     try {
