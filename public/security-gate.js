@@ -87,12 +87,41 @@
   function fail(reason) {
     state.locked = true;
 
-    if (
-      typeof reason === "string" &&
-      reason &&
-      !state.failures.includes(reason)
-    ) {
-      state.failures.push(reason);
+  function fail(reason) {
+    const wasLocked = state.locked === true;
+
+    const safeReason =
+      typeof reason === "string" && reason.trim()
+        ? reason.trim().slice(0, 500)
+        : "Security check failed.";
+
+    state.locked = true;
+    state.ready = false;
+
+    if (!state.failures.includes(safeReason)) {
+      state.failures.push(safeReason);
+    }
+
+    // Update the security report immediately.
+    try {
+      publishReport();
+    } catch {
+      // Keep the security gate locked if reporting fails.
+    }
+
+    // Notify Layer 2 when the lock state changes.
+    if (!wasLocked) {
+      try {
+        window.dispatchEvent(
+          new CustomEvent("bb-security-locked", {
+            detail: {
+              reason: safeReason
+            }
+          })
+        );
+      } catch {
+        // Event delivery failure must not unlock security.
+      }
     }
   }
 
