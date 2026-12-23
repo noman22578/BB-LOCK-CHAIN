@@ -336,6 +336,17 @@
     }
   }
 
+ 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   function applyNetworkAndWindowGuards() {
     try {
       if (window.name) {
@@ -446,21 +457,44 @@
         addCheck(
           "L3",
           "Window Open Guard",
-          state.guardsApplied.windowOpen ? "RESTRICTED" : "LIMITED",
-          state.guardsApplied.windowOpen
-            ? "External pop-ups/windows blocked and locked."
-            : "Could not lock window.open."
-        );
-      }
-    } catch {
-      addCheck("L3", "Window Open Guard", "LIMITED", "Could not guard window.open.");
-    }
-  }
 
-  function inspectBrowserPrivacy() {
-    const checks = [
-      { name: "Secure Cookies Support", available: Boolean(navigator.cookieEnabled), detail: "Browser cookie capability." },
-      { name: "Web Crypto Support", available: Boolean(window.crypto?.subtle), detail: "Browser cryptographic support." },
+
+
+
+
+
+
+
+
+
+          
+
+  fu
+ionguaspe
+rowCouPrivaMITELI {
+ ard
+GnstOpec "Wi"[
+   
+{ naddChe
+"Secure Cotc
+
+es Support", available: Boolee
+
+nwind latuldcoo
+EnaCoud), detail: "Browsecke
+lkieapabblocd." wind-   pop-rme:Externeb Crypto Support"ndowwind
+Oardsguar  stplat
+
+
+ vailable: BITMIT
+Lean(wSTRIRESTen
+
+owndowwindpl
+
+  std",
+pen  .at
+
+ro?.subtle), detail: "Browser cryptographic support." },
       { name: "Secure Context", available: window.isSecureContext === true, detail: "Browser secure context." },
       { name: "Storage API", available: Boolean(window.localStorage && window.sessionStorage), detail: "Browser storage interfaces." }
     ];
