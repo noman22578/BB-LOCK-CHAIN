@@ -337,146 +337,22 @@
   }
 
  
+
   
   
   
+
+
+
+
+
+
+
+
+
   
-  
-  
-  
-  
-  
-  
-  function applyNetworkAndWindowGuards() {
-    try {
-      if (window.name) {
-        window.name = "";
-      }
-      state.guardsApplied.windowName = true;
-      addCheck("L3", "Window Name Hygiene", "OK", "Cleared window.name.");
-    } catch {
-      addCheck("L3", "Window Name Hygiene", "LIMITED", "Could not clear window.name.");
-    }
-
-    try {
-      if (typeof window.fetch === "function") {
-        const originalFetch = window.fetch.bind(window);
-        const guardedFetch = function (input, init) {
-          const url = input instanceof Request ? input.url : String(input);
-          if (!isSameOrigin(url)) {
-            return Promise.reject(
-              new DOMException("External fetch blocked.", "SecurityError")
-            );
-          }
-          if (input instanceof Request) {
-            const req = new Request(input, { referrerPolicy: "no-referrer" });
-            return originalFetch(req);
-          }
-          const options = { ...(init || {}), referrerPolicy: "no-referrer" };
-          return originalFetch(input, options);
-        };
-        state.guardsApplied.fetch = lockProperty(window, "fetch", guardedFetch);
-      }
-    } catch {
-      state.guardsApplied.fetch = false;
-    }
-
-    try {
-      if (window.XMLHttpRequest?.prototype) {
-        const originalOpen = XMLHttpRequest.prototype.open;
-        const guardedOpen = function (method, url, ...args) {
-          if (!isSameOrigin(url)) {
-            throw new DOMException("External XHR blocked.", "SecurityError");
-          }
-          return originalOpen.call(this, method, url, ...args);
-        };
-        state.guardsApplied.xhr = lockProperty(XMLHttpRequest.prototype, "open", guardedOpen);
-      }
-    } catch {
-      state.guardsApplied.xhr = false;
-    }
-
-    try {
-      if (typeof navigator.sendBeacon === "function") {
-        const originalBeacon = navigator.sendBeacon.bind(navigator);
-        const guardedBeacon = function (url, data) {
-          if (!isSameOrigin(url)) return false;
-          return originalBeacon(url, data);
-        };
-        state.guardsApplied.beacon = lockProperty(navigator, "sendBeacon", guardedBeacon);
-      }
-    } catch {
-      state.guardsApplied.beacon = false;
-    }
-
-    const netOk =
-      state.guardsApplied.fetch ||
-      state.guardsApplied.xhr ||
-      state.guardsApplied.beacon;
-
-    addCheck(
-      "L3",
-      "Same-Origin Network Guard",
-      netOk ? "RESTRICTED" : "LIMITED",
-      netOk
-        ? "External fetch/XHR/beacon blocked and locked."
-        : "Could not lock network guards."
-    );
-
-    for (const name of ["WebSocket", "EventSource"]) {
-      try {
-        const Original = window[name];
-        if (typeof Original === "function") {
-          const Guarded = new Proxy(Original, {
-            construct(target, args) {
-              if (!isSameOrigin(args[0], name === "WebSocket")) {
-                throw new DOMException("External " + name + " blocked.", "SecurityError");
-              }
-              return Reflect.construct(target, args);
-            }
-          });
-          const ok = lockProperty(window, name, Guarded);
-          if (name === "WebSocket") state.guardsApplied.websocket = ok;
-          if (name === "EventSource") state.guardsApplied.eventsource = ok;
-        }
-      } catch {
-        // Ignore if non-configurable.
-      }
-    }
-
-    try {
-      if (typeof window.open === "function") {
-        const originalOpen = window.open.bind(window);
-        const guardedOpen = function (url, ...args) {
-          if (url && !isSameOrigin(url)) {
-            return null;
-          }
-          return originalOpen(url, ...args);
-        };
-        state.guardsApplied.windowOpen = lockProperty(window, "open", guardedOpen);
-        addCheck(
-          "L3",
-          "Window Open Guard",
-
-
-
-
-
-
-
-
-
-
-          
-
-  fu
-ionguaspe
-rowCouPrivaMITELI {
- ard
-GnstOpec "Wi"[
-   
-{ naddChe
-"Secure Cotc
+GnstOpec "WiSecure
+{ naddCheSupporte Cotc
 
 es Support", available: Boolee
 
