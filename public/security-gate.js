@@ -85,9 +85,6 @@
   }
 
   function fail(reason) {
-    state.locked = true;
-
-  function fail(reason) {
     const wasLocked = state.locked === true;
 
     const safeReason =
