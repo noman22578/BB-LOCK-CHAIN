@@ -343,7 +343,10 @@
       button.addEventListener("animationend", () => {
         button.style.display = "none";
         welcome.classList.add("show");
-
+setTimeout(() => {
+          welcome.classList.remove("show");
+        }, 5000);
+        
         if ("speechSynthesis" in window) {
           const voice = new SpeechSynthesisUtterance("Welcome");
           voice.lang = "en-US";
