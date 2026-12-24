@@ -1063,10 +1063,11 @@
      PEER STRIKES / QUARANTINE
   ========================================= */
 
+  
   function normalizePeerKey(fingerprint) {
     if (
       typeof fingerprint !== "string" ||
-      !/^[A-Za-z0-9_-]{43}$/.test(fingerprint)
+      !/^(?:[A-Za-z0-9+/]{4}){10}[A-Za-z0-9+/]{2}==$/.test(fingerprint)
     ) {
       return null;
     }
