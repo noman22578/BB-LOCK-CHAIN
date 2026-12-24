@@ -1058,3 +1058,159 @@ if (
         if (settled) {
           db.close();
 
+          return;
+        }
+
+        settled = true;
+
+        db.onversionchange = () => {
+          db.close();
+          state.databaseReady = false;
+
+          fail(
+            "Replay database version changed."
+          );
+        };
+
+        db.onclose = () => {
+          if (state.databaseReady) {
+            state.databaseReady = false;
+
+            fail(
+              "Replay database connection closed."
+            );
+          }
+        };
+
+        resolve(db);
+      };
+
+      request.onerror = () => {
+        if (settled) return;
+
+        settled = true;
+
+        reject(
+          request.error ||
+          new Error("Database open failed.")
+        );
+      };
+
+      request.onblocked = () => {
+        if (settled) return;
+
+        settled = true;
+
+        reject(
+          new Error(
+            "Database upgrade is blocked by another open connection."
+          )
+        );
+      };
+    });
+  }
+
+  /* =========================================
+     REPLAY COUNTER RECONCILIATION
+  ========================================= */
+
+  function reconcileReplayCounter(db) {
+    return new Promise((resolve, reject) => {
+      let transaction;
+      let failure = null;
+
+      try {
+        transaction = db.transaction(
+          [
+            CONFIG.replayStore,
+            CONFIG.metadataStore
+          ],
+          "readwrite"
+        );
+      } catch {
+        reject(
+          new Error(
+            "Replay reconciliation transaction unavailable."
+          )
+        );
+        return;
+      }
+
+      const replayStore = transaction.objectStore(
+        CONFIG.replayStore
+      );
+
+      const metadataStore = transaction.objectStore(
+        CONFIG.metadataStore
+      );
+
+      const countRequest = replayStore.count();
+
+      countRequest.onerror = () => {
+        failure = new Error(
+          "Replay record count reconciliation failed."
+        );
+
+        try {
+          transaction.abort();
+        } catch {
+          // Already inactive.
+        }
+      };
+
+      countRequest.onsuccess = () => {
+        if (
+          !Number.isSafeInteger(countRequest.result) ||
+          countRequest.result < 0 ||
+          countRequest.result > CONFIG.maxReplayRecords
+        ) {
+          failure = new Error(
+            "Replay store is beyond its safe capacity."
+          );
+
+          try {
+            transaction.abort();
+          } catch {
+            // Already inactive.
+          }
+
+          return;
+        }
+
+        const putRequest = metadataStore.put({
+          key: CONFIG.replayCounterKey,
+          value: countRequest.result
+        });
+
+        putRequest.onerror = () => {
+          failure = new Error(
+            "Replay counter reconciliation write failed."
+          );
+
+          try {
+            transaction.abort();
+          } catch {
+            // Already inactive.
+          }
+        };
+      };
+
+      transaction.oncomplete = () => {
+        resolve(true);
+      };
+
+      transaction.onabort = () => {
+        reject(
+          failure ||
+          new Error(
+            "Replay counter reconciliation aborted."
+          )
+        );
+      };
+
+      transaction.onerror = () => {
+        // onabort handles the final result.
+      };
+    });
+  }
+
