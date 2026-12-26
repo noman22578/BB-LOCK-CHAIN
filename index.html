@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BB BLOCKCHAIN — Secure • Private • Free</title>
+  <style>
+    :root {
+      --bg: #0B0D14;
+      --surface: #131622;
+      --card: #1B1F30;
+      --border: #2D3452;
+      --text: #F3F4F8;
+      --muted: #8E96B2;
+      --accent: #6366F1;
+      --accent2: #7C81F7;
+      --ok: #10B981;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11,13,20,.94); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand { font-weight: 800; letter-spacing: .6px; font-size: 15px; }
+    .pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16,185,129,.14); color: var(--ok); border: 1px solid rgba(16,185,129,.35);
+      white-space: nowrap;
+    }
+    .pill.warn { background: rgba(245,158,11,.14); color: #FCD34D; border-color: rgba(245,158,11,.4); }
+    .pill.err { background: rgba(239,68,68,.16); color: #FCA5A5; border-color: rgba(239,68,68,.45); }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 10px; font-size: 13px; cursor: pointer;
+    }
+    main { max-width: 560px; margin: 0 auto; padding: 14px; display: none; }
+    main.active { display: block; }
+    .card {
+      background: linear-gradient(180deg, rgba(27,31,48,.96), rgba(19,22,34,.96));
+      border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.28);
+    }
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bento-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .bento-tile:hover { border-color: var(--accent2); }
+    h2, h3 { margin: 0 0 8px; font-size: 16px; }
+    p { margin: 4px 0; color: var(--muted); font-size: 13px; }
+    input, textarea, select {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px;
+    }
+    button.btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: 0; border-radius: 12px; padding: 10px 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    button.btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    button.btn.ok { background: var(--ok); color: #052016; }
+    button.btn.danger { background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); color: #FCA5A5; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent2); color: #fff; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .hash { font-family: monospace; font-size: 11px; color: #A5B4FC; word-break: break-all; margin-top: 4px; }
+    .payload-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; font-family: monospace; font-size: 11px; color: #CBD5E1;
+      white-space: pre-wrap; word-break: break-all; max-height: 190px; overflow-y: auto; margin-top: 8px;
+    }
+    .media-preview { width: 100%; max-height: 230px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(99,102,241,.22); border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--text); overflow: hidden; flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .thread-item {
+      display: flex; gap: 12px; align-items: center; padding: 10px;
+      border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .thread-item.active { border-color: var(--accent2); background: rgba(99,102,241,.16); }
+    .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    .dot-off { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .chat-box {
+      max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      margin: 10px 0; padding: 10px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .msg { background: var(--card); border: 1px solid var(--border); padding: 9px 12px; border-radius: 12px; max-width: 85%; }
+    .msg.me { align-self: flex-end; background: rgba(99,102,241,.24); border-color: var(--accent); }
+    .vault-dial {
+      width: 110px; height: 110px; margin: 10px auto 14px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #2C3352, #121522 72%);
+      border: 3px solid var(--accent); box-shadow: 0 0 28px rgba(99,102,241,.25);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+    }
+    .cube-hero {
+      width: 92px; height: 92px; margin: 8px auto 12px; border-radius: 22px;
+      background: linear-gradient(145deg, rgba(99,102,241,.42), rgba(19,22,34,.95));
+      border: 1px solid var(--accent2); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; box-shadow: 0 12px 30px rgba(99,102,241,.25);
+    }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+    .step { text-align: center; font-size: 11px; padding: 6px 4px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .step.done { border-color: var(--ok); color: var(--ok); background: rgba(16,185,129,.1); }
+    .warn-box { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); color: #FCD34D; padding: 10px; border-radius: 12px; font-size: 12px; margin-bottom: 10px; }
+    .status-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(45,52,82,.55); }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 50; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 275px; z-index: 60;
+      background: var(--surface); border-right: 1px solid var(--border); padding: 16px;
+      transform: translateX(-100%); transition: transform .2s ease; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer button {
+      width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 600;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(19,22,34,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+    }
+    .nav button {
+      background: none; border: 0; color: var(--muted); font-size: 11px; padding: 8px 4px; border-radius: 10px; cursor: pointer;
+    }
+    .nav button.active { color: var(--text); background: rgba(99,102,241,.24); font-weight: 700; }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .lock-screen.open { display: flex; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <button type="button" class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      <div class="brand">BB BLOCKCHAIN</div>
+    </div>
+    <div class="row">
+      <span class="pill" id="chainStatus">Local DB • 0 Blocks</span>
+      <button type="button" class="icon-btn" onclick="openTab('settings')">⚙</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:8px">
+      <div class="avatar" id="drawerAvatar">BB</div>
+      <div>
+        <strong id="drawerName">Operator</strong>
+        <p id="drawerHandle">@operator</p>
+      </div>
+    </div>
+    <button type="button" onclick="navDrawer('home')">Home</button>
+    <button type="button" onclick="navDrawer('p2p')">P2P Marketplace</button>
+    <button type="button" onclick="navDrawer('peers')">P2P Network & Peers</button>
+    <button type="button" onclick="navDrawer('ledger')">BB Ledger</button>
+    <button type="button" onclick="navDrawer('newblock')">Create New Block</button>
+    <button type="button" onclick="navDrawer('blog')">Blog</button>
+    <button type="button" onclick="navDrawer('messages')">Messages</button>
+    <button type="button" onclick="navDrawer('contacts')">Contacts</button>
+    <button type="button" onclick="navDrawer('vault')">BB Vault</button>
+    <button type="button" onclick="navDrawer('settings')">Settings & Profile</button>
+    <button type="button" class="btn danger" style="margin-top:10px" onclick="lockApp()">Lock App</button>
+  </aside>
+
+  <!-- 1. HOME -->
+  <main id="tab-home" class="active">
+    <div class="card">
+      <div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:10px">
+        <div class="avatar" id="homeAvatar">BB</div>
+        <div style="flex:1">
+          <strong id="homeName">Operator</strong>
+          <p id="homeHandle">@operator • Local Node</p>
+        </div>
+        <button type="button" class="btn secondary" style="padding:7px 11px;font-size:12px" onclick="openTab('settings')">Edit Profile</button>
+      </div>
+      <div class="bento">
+        <button type="button" class="bento-tile" onclick="openTab('vault')">
+          <p>Vault Lock</p>
+          <h2 id="statVault">Locked</h2>
+          <small style="color:var(--muted)">AES-GCM Local</small>
+        </button>
+        <button type="button" class="bento-tile" onclick="openTab('p2p')">
+          <p>P2P Tasks</p>
+          <h2 id="statPosts">0</h2>
+          <small style="color:var(--muted)">Cash-on-Hand</small>
+        </button>
+        <button type="button" class="bento-tile" onclick="openTab('ledger')">
+          <p>BB Ledger</p>
+          <h2 id="statBlocks">0</h2>
+          <small style="color:var(--muted)">SHA-256 Chain</small>
+        </button>
+        <button type="button" class="bento-tile" onclick="openTab('peers')">
+          <p>P2P Peers</p>
+          <h2 id="statPeers">0</h2>
+          <small style="color:var(--muted)">Saved Nodes</small>
+        </button>
+      </div>
+      <div class="switch-row">
+        <div>
+          <strong>Tor Routing Mode</strong>
+          <p id="torLabel">Local privacy flag: OFF</p>
+        </div>
+        <input id="torToggle" type="checkbox" style="width:auto;margin:0" onchange="toggleTor(this.checked)" />
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn" style="flex:1" onclick="runQuickScan()">Quick Chain Scan</button>
+        <button type="button" class="btn secondary" onclick="openTab('messages')">Messages (<span id="statUnread">0</span>)</button>
+      </div>
+      <div id="scanStatus" class="status-note"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h3>Live Hash Stream & Latest Block</h3>
+        <button type="button" class="btn secondary" style="padding:6px 10px;font-size:12px" onclick="openTab('inspector')">Inspect</button>
+      </div>
+      <div id="latestBlockBox"><p>এখনও কোনো ব্লক তৈরি হয়নি।</p></div>
+    </div>
+  </main>
+
+  <!-- 2. P2P -->
+  <main id="tab-p2p">
+    <div class="card">
+      <div class="row">
+        <h3>P2P Marketplace</h3>
+        <button type="button" class="btn" onclick="togglePostForm()">+ Post</button>
+      </div>
+      <input id="p2pSearch" placeholder="পোস্ট বা লোকেশন খুঁজুন..." oninput="renderP2P()" />
+      <div class="chips" id="p2pCats">
+        <button type="button" class="chip active" data-cat="All" onclick="setP2PCat('All', this)">All</button>
+        <button type="button" class="chip" data-cat="Buy/Sell" onclick="setP2PCat('Buy/Sell', this)">Buy/Sell</button>
+        <button type="button" class="chip" data-cat="Delivery" onclick="setP2PCat('Delivery', this)">Delivery</button>
+        <button type="button" class="chip" data-cat="Work" onclick="setP2PCat('Work', this)">Work</button>
+      </div>
+      <form id="postForm" style="display:none" onsubmit="createP2PPost(event)">
+        <select id="p2pCat">
+          <option value="Buy/Sell">Buy/Sell</option>
+          <option value="Delivery">Delivery</option>
+          <option value="Work">Work</option>
+        </select>
+        <input id="p2pTitle" placeholder="কী বিক্রি বা ডেলিভারি করবেন?" required />
+        <input id="p2pDate" type="date" required />
+        <input id="p2pLoc" placeholder="লোকেশন" required />
+        <input id="p2pPrice" type="number" min="0" step="any" placeholder="ক্যাশ অফার (৳)" required />
+        <input id="p2pCounterparty" placeholder="ক্রেতা/বিক্রেতার নাম (চ্যাট থ্রেডের জন্য)" />
+        <textarea id="p2pDesc" placeholder="বিস্তারিত বিবরণ ও হাতাহাতি ক্যাশ ডেলিভারির শর্ত..." required></textarea>
+        <input id="p2pMedia" type="file" accept="image/*,video/*" />
+        <button type="submit" class="btn" style="width:100%">Publish to P2P</button>
+      </form>
+    </div>
+    <div id="p2pList"></div>
+  </main>
+
+  <!-- P2P NETWORK & PEERS -->
+  <main id="tab-peers">
+    <div class="card">
+      <h3>P2P Network & Peers</h3>
+      <p>আপনার লোকাল নোডে পরিচিত Peer/Node ID সেভ করুন (ব্রাউজার-ভিত্তিক লোকাল রেজিস্ট্রি)।</p>
+      <input id="peerName" placeholder="Peer / Node নাম" />
+      <input id="peerId" placeholder="Node ID বা Onion/Local Endpoint" />
+      <button type="button" class="btn" onclick="addPeer()">Add Peer Node</button>
+      <div id="peerList" style="margin-top:12px"></div>
+    </div>
+  </main>
+
+  <!-- 3. LEDGER -->
+  <main id="tab-ledger">
+    <div class="card">
+      <div class="row">
+        <h3>BB Ledger (Immutable)</h3>
+        <button type="button" class="btn" onclick="openTab('newblock')">+ New Block</button>
+      </div>
+      <p>একবার ব্লক তৈরি হলে এডিট বা ডিলিট করা যাবে না। যেকোনো ব্লকে চাপ দিয়ে Inspect করুন।</p>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn secondary" onclick="verifyChainUI()">Verify Chain Integrity</button>
+        <button type="button" class="btn secondary" onclick="openTab('inspector')">Block Inspector</button>
+      </div>
+      <p id="verifyResult"></p>
+    </div>
+    <div id="ledgerList"></div>
+  </main>
+
+  <!-- BLOCK INSPECTOR -->
+  <main id="tab-inspector">
+    <div class="card">
+      <div class="row">
+        <h3>Block Inspector</h3>
+        <button type="button" class="btn secondary" onclick="openTab('ledger')">Back</button>
+      </div>
+      <div class="cube-hero" id="inspCube">#0</div>
+      <div class="row" style="justify-content:center;margin-bottom:10px">
+        <span class="pill" id="inspBadge">Verified • Immutable</span>
+      </div>
+      <div id="inspectorDetails"><p>কোনো ব্লক সিলেক্ট করা হয়নি।</p></div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn" onclick="verifyChainUI()">Verify Proof</button>
+        <button type="button" class="btn secondary" onclick="copyInspectorHash()">Copy Hash</button>
+      </div>
+      <div id="inspStatus" class="status-note"></div>
+    </div>
+  </main>
+
+  <!-- 4. BLOG -->
+  <main id="tab-blog">
+    <div class="card">
+      <h3>BB Blog (Anchored to Ledger)</h3>
+      <input id="blogSearch" placeholder="ব্লগ খুঁজুন..." oninput="renderBlogs()" />
+      <div class="chips" id="blogCats">
+        <button type="button" class="chip active" data-bcat="All" onclick="setBlogCat('All', this)">All</button>
+        <button type="button" class="chip" data-bcat="Tech" onclick="setBlogCat('Tech', this)">Tech</button>
+        <button type="button" class="chip" data-bcat="Security" onclick="setBlogCat('Security', this)">Security</button>
+        <button type="button" class="chip" data-bcat="Blockchain" onclick="setBlogCat('Blockchain', this)">Blockchain</button>
+      </div>
+      <select id="blogCategory">
+        <option value="Tech">Tech</option>
+        <option value="Security">Security</option>
+        <option value="Blockchain">Blockchain</option>
+      </select>
+      <input id="blogTitle" placeholder="ব্লগের শিরোনাম..." />
+      <input id="blogDate" type="date" />
+      <textarea id="blogBody" placeholder="ব্লগ লিখুন..."></textarea>
+      <button type="button" class="btn" onclick="publishBlog()">Publish & Hash to Block</button>
+      <div id="blogStatus" class="status-note"></div>
+    </div>
+    <div id="blogList"></div>
+  </main>
+
+  <!-- 5. MESSAGES -->
+  <main id="tab-messages">
+    <div class="card">
+      <div class="row">
+        <h3>Messages</h3>
+        <div class="chips" style="margin:0">
+          <button type="button" class="chip active" id="msgTabChats" onclick="setMsgMode('chats')">Chats</button>
+          <button type="button" class="chip" id="msgTabReq" onclick="setMsgMode('requests')">Requests</button>
+        </div>
+      </div>
+      <div id="threadList" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:flex-start;gap:10px;margin-bottom:8px">
+        <div class="avatar" id="chatHeaderAvatar">--</div>
+        <div>
+          <strong id="chatHeaderName">কোনো চ্যাট সিলেক্ট করা হয়নি</strong>
+          <p id="chatHeaderSub">P2P পোস্ট থেকে Message & Accept চাপুন</p>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="মেসেজ লিখুন..." style="flex:1;margin:0" onkeydown="if(event.key==='Enter')sendMessage()" />
+        <button type="button" class="btn" onclick="sendMessage()">Send</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn ok" style="width:100%" onclick="completeDealAndHash()">Complete Deal & Auto-Hash Block</button>
+      </div>
+      <div id="chatStatus" class="status-note"></div>
+    </div>
+  </main>
+
+  <!-- CONTACTS -->
+  <main id="tab-contacts">
+    <div class="card">
+      <h3>Contacts</h3>
+      <input id="contactSearch" placeholder="কন্টাক্ট খুঁজুন..." oninput="renderContacts()" />
+      <div class="chips" id="contactFilters">
+        <button type="button" class="chip active" data-cfilter="All" onclick="setContactFilter('All', this)">All</button>
+        <button type="button" class="chip" data-cfilter="Online" onclick="setContactFilter('Online', this)">Online</button>
+        <button type="button" class="chip" data-cfilter="Offline" onclick="setContactFilter('Offline', this)">Offline</button>
+      </div>
+      <input id="contactName" placeholder="কন্টাক্টের নাম" />
+      <input id="contactHandle" placeholder="@handle বা নোট" />
+      <select id="contactStatus">
+        <option value="Online">Online</option>
+        <option value="Offline">Offline</option>
+      </select>
+      <button type="button" class="btn" onclick="addContact()">Add Contact</button>
+      <div id="contactList" style="margin-top:12px"></div>
+    </div>
+  </main>
+
+  <!-- BB VAULT -->
+  <main id="tab-vault">
+    <div class="card">
+      <h3>BB Vault</h3>
+      <div class="vault-dial" id="vaultDial">LOCKED</div>
+      <p style="text-align:center" id="vaultLayerInfo">✓ AES-GCM Encrypted • ✓ Multi-Layer Check</p>
+      <input id="vaultPin" type="password" placeholder="Vault PIN সেট/এন্টার করুন" />
+      <div class="row">
+        <button type="button" class="btn" onclick="unlockVault()">Unlock Vault</button>
+        <button type="button" class="btn secondary" onclick="lockVault()">Lock</button>
+      </div>
+      <div id="vaultArea" style="display:none;margin-top:12px">
+        <textarea id="vaultNote" rows="5" placeholder="পাসওয়ার্ড, রিকভারি নোট বা গোপন তথ্য..."></textarea>
+        <div class="row">
+          <button type="button" class="btn ok" onclick="saveVaultNote()">Encrypt & Save Locally</button>
+          <button type="button" class="btn secondary" onclick="copyVaultDigest()">Copy Cipher Digest</button>
+        </div>
+      </div>
+      <div id="vaultStatus" class="status-note"></div>
+    </div>
+  </main>
+
+  <!-- NEW BLOCK -->
+  <main id="tab-newblock">
+    <div class="card">
+      <h3>Create New Block</h3>
+      <div class="warn-box">Permanent: একবার হ্যাশ হলে এই ব্লক পরিবর্তন বা মুছে ফেলা যাবে না।</div>
+      <input id="blkTitle" placeholder="ব্লকের শিরোনাম / ডকুমেন্ট নাম" />
+      <input id="blkDate" type="date" />
+      <textarea id="blkData" placeholder="স্থায়ী নোট বা প্রমাণ লিখুন..."></textarea>
+      <input id="blkFile" type="file" />
+      <button type="button" class="btn" style="width:100%" onclick="createManualBlock()">Hash & Lock Block</button>
+      <div id="blkStatus" class="status-note"></div>
+    </div>
+  </main>
+
+  <!-- SETTINGS & PROFILE -->
+  <main id="tab-settings">
+    <div class="card">
+      <h3>Profile Settings</h3>
+      <input id="profName" placeholder="আপনার প্রোফাইল নাম" />
+      <input id="profHandle" placeholder="ইউজারহ্যান্ডেল (যেমন: @noman)" />
+      <input id="profAvatar" type="file" accept="image/*" />
+      <button type="button" class="btn" onclick="saveProfile()">Save Profile</button>
+      <div id="profStatus" class="status-note"></div>
+    </div>
+
+    <div class="card">
+      <h3>Security & Notifications</h3>
+      <input id="appLockPinInput" type="password" placeholder="অ্যাপ লক করার জন্য PIN সেট করুন" />
+      <div class="row">
+        <button type="button" class="btn secondary" onclick="saveAppLockPin()">Save App PIN</button>
+        <button type="button" class="btn danger" onclick="lockApp()">Lock App Now</button>
+      </div>
+      <div class="switch-row">
+        <div>
+          <strong>Notifications</strong>
+          <p>Local deal & block alerts</p>
+        </div>
+        <input id="notifToggle" type="checkbox" style="width:auto;margin:0" onchange="toggleNotif(this.checked)" />
+      </div>
+      <div id="appLockStatus" class="status-note"></div>
+    </div>
+
+    <div class="card">
+      <h3>Global Language, Storage & Backup</h3>
+      <select id="langSelect" onchange="applyLanguage(this.value)">
+        <option value="bn">বাংলা (BN)</option>
+        <option value="en">English (EN)</option>
+        <option value="ar">العربية (RTL)</option>
+        <option value="es">Español</option>
+      </select>
+      <p id="storageStats">Storage: calculating...</p>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn secondary" onclick="exportBackup()">Export JSON</button>
+        <button type="button" class="btn secondary" onclick="el('importFile').click()">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
+      </div>
+      <p style="margin-top:10px"><strong>About BB BLOCKCHAIN:</strong> Local-first IndexedDB ledger, P2P cash-on-hand workflow, and AES-GCM vault. Live multi-device sync requires an external relay/WebRTC node.</p>
+      <div id="backupStatus" class="status-note"></div>
+    </div>
+  </main>
+
+  <div class="lock-screen" id="lockScreen">
+    <div class="card" style="width:100%;max-width:360px;text-align:center">
+      <div class="vault-dial">BB</div>
+      <h3>App Locked</h3>
+      <input id="unlockAppPin" type="password" placeholder="PIN লিখুন" />
+      <button type="button" class="btn" style="width:100%" onclick="unlockApp()">Unlock</button>
+      <div id="unlockAppStatus" class="status-note"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button type="button" class="active" data-tab="home" onclick="openTab('home', this)">Home</button>
+    <button type="button" data-tab="p2p" onclick="openTab('p2p', this)">P2P</button>
+    <button type="button" data-tab="ledger" onclick="openTab('ledger', this)">Ledger</button>
+    <button type="button" data-tab="blog" onclick="openTab('blog', this)">Blog</button>
+    <button type="button" data-tab="messages" onclick="openTab('messages', this)">Messages</button>
+  </nav>
+
+  <script>
+    const DB_NAME = 'BB_BLOCKCHAIN_IDB_V4';
+    const STORE = 'state';
+    const LS_FALLBACK = 'BB_BLOCKCHAIN_FALLBACK_V4';
+    const el = (id) => document.getElementById(id);
+
+    let db = null;
+    let activePostId = null;
+    let inspectedIndex = null;
+    let p2pFilterCat = 'All';
+    let blogFilterCat = 'All';
+    let contactFilter = 'All';
+    let msgMode = 'chats';
+    let vaultKey = null;
+    let lastVerifyOk = null;
+
+    let state = {
+      profile: { name: 'Operator', handle: '@operator', avatar: null },
+      torEnabled: false,
+      notifEnabled: true,
+      appLockPinHash: null,
+      posts: [],
+      peers: [],
+      contacts: [],
+      chats: {},
+      chain: [],
+      blogs: [],
+      vaultCipher: null,
+      lang: 'bn'
+    };
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbGet() {
+      return new Promise((resolve) => {
+        if (!db) {
+          try { return resolve(JSON.parse(localStorage.getItem(LS_FALLBACK) || 'null')); }
+          catch (_) { return resolve(null); }
+        }
+        try {
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).get('app_state');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbPut(data) {
+      return new Promise((resolve) => {
+        try { localStorage.setItem(LS_FALLBACK, JSON.stringify(data)); } catch (_) {}
+        if (!db) return resolve();
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(data, 'app_state');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) { resolve(); }
+      });
+    }
+
+    async function save() {
+      await idbPut(state);
+      renderAll();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function initials(name) {
+      const parts = String(name || 'BB').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'BB';
+    }
+
+    function setAvatar(container, avatarData, name) {
+      if (avatarData) {
+        container.innerHTML = `<img src="${esc(avatarData)}" alt="${esc(name)}" />`;
+      } else {
+        container.textContent = initials(name);
+      }
+    }
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveKey(pin, saltHex) {
+      const salt = Uint8Array.from(saltHex.match(/.{2}/g), h => parseInt(h, 16));
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptVaultText(pin, text) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
+      const key = await deriveKey(pin, saltHex);
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+      return {
+        saltHex,
+        ivHex: Array.from(iv).map(b => b.toString(16).padStart(2, '0')).join(''),
+        ctHex: Array.from(new Uint8Array(ct)).map(b => b.toString(16).padStart(2, '0')).join('')
+      };
+    }
+
+    async function decryptVaultText(pin, payload) {
+      const key = await deriveKey(pin, payload.saltHex);
+      const iv = Uint8Array.from(payload.ivHex.match(/.{2}/g), h => parseInt(h, 16));
+      const ct = Uint8Array.from(payload.ctHex.match(/.{2}/g), h => parseInt(h, 16));
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+      return new TextDecoder().decode(pt);
+    }
+
+    function toggleDrawer(open) {
+      el('drawer').classList.toggle('open', open);
+      el('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function navDrawer(tab) {
+      toggleDrawer(false);
+      openTab(tab);
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('main').forEach(m => m.classList.remove('active'));
+      const target = el('tab-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => {
+        b.classList.toggle('active', btn ? b === btn : b.dataset.tab === name);
+      });
+      if (name === 'messages') markActiveChatSeen();
+      if (name === 'inspector') renderInspector();
+    }
+
+    function togglePostForm() {
+      const f = el('postForm');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function setP2PCat(cat, btn) {
+      p2pFilterCat = cat;
+      document.querySelectorAll('#p2pCats .chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderP2P();
+    }
+
+    function setBlogCat(cat, btn) {
+      blogFilterCat = cat;
+      document.querySelectorAll('#blogCats .chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderBlogs();
+    }
+
+    function setContactFilter(filter, btn) {
+      contactFilter = filter;
+      document.querySelectorAll('#contactFilters .chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderContacts();
+    }
+
+    function setMsgMode(mode) {
+      msgMode = mode;
+      el('msgTabChats').classList.toggle('active', mode === 'chats');
+      el('msgTabReq').classList.toggle('active', mode === 'requests');
+      renderThreads();
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise(res => {
+        if (!file) return res(null);
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => res(null);
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function toggleTor(checked) {
+      state.torEnabled = !!checked;
+      await save();
+    }
+
+    async function toggleNotif(checked) {
+      state.notifEnabled = !!checked;
+      await save();
+    }
+
+    async function saveProfile() {
+      const name = el('profName').value.trim() || 'Operator';
+      const rawHandle = el('profHandle').value.trim() || '@operator';
+      const handle = rawHandle.startsWith('@') ? rawHandle : '@' + rawHandle;
+      const file = el('profAvatar').files[0];
+      const avatar = file ? await readFileAsDataURL(file) : state.profile.avatar;
+      state.profile = { name, handle, avatar };
+      await save();
+      el('profStatus').textContent = 'প্রোফাইল সেভ হয়েছে।';
+    }
+
+    async function saveAppLockPin() {
+      const pin = el('appLockPinInput').value.trim();
+      if (pin.length < 4) return (el('appLockStatus').textContent = 'কমপক্ষে ৪ সংখ্যার PIN দিন।');
+      state.appLockPinHash = await sha256(pin);
+      el('appLockPinInput').value = '';
+      await save();
+      el('appLockStatus').textContent = 'App Lock PIN সেভ হয়েছে।';
+    }
+
+    function lockApp() {
+      toggleDrawer(false);
+      if (!state.appLockPinHash) {
+        el('appLockStatus').textContent = 'আগে Settings-এ App Lock PIN সেট করুন।';
+        openTab('settings');
+        return;
+      }
+      el('lockScreen').classList.add('open');
+    }
+
+    async function unlockApp() {
+      const pin = el('unlockAppPin').value.trim();
+      if ((await sha256(pin)) === state.appLockPinHash) {
+        el('unlockAppPin').value = '';
+        el('unlockAppStatus').textContent = '';
+        el('lockScreen').classList.remove('open');
+      } else {
+        el('unlockAppStatus').textContent = 'ভুল PIN।';
+      }
+    }
+
+    async function appendBlock(source, payloadObj, customDate) {
+      const prev = state.chain[state.chain.length - 1];
+      const index = state.chain.length;
+      const previousHash = prev ? prev.currentHash : '0'.repeat(64);
+      const timestamp = customDate || new Date().toISOString();
+      const payloadHash = await sha256(JSON.stringify(payloadObj));
+      const merkleRoot = await sha256(`${previousHash}:${payloadHash}`);
+      const currentHash = await sha256(`${index}|${timestamp}|${source}|${payloadHash}|${merkleRoot}|${previousHash}`);
+      const block = { index, timestamp, source, payloadHash, merkleRoot, previousHash, currentHash, payload: payloadObj };
+      state.chain.push(block);
+      inspectedIndex = block.index;
+      await save();
+      return block;
+    }
+
+    async function verifyChainCore() {
+      if (!state.chain.length) return { ok: true, msg: 'কোনো ব্লক নেই (Empty Chain).' };
+      for (let i = 0; i < state.chain.length; i++) {
+        const curr = state.chain[i];
+        const expectedPrev = i === 0 ? '0'.repeat(64) : state.chain[i - 1].currentHash;
+        const expectedPayload = await sha256(JSON.stringify(curr.payload));
+        const expectedMerkle = await sha256(`${curr.previousHash}:${expectedPayload}`);
+        const expectedHash = await sha256(`${curr.index}|${curr.timestamp}|${curr.source}|${curr.payloadHash}|${curr.merkleRoot}|${curr.previousHash}`);
+        if (
+          curr.previousHash !== expectedPrev ||
+          curr.payloadHash !== expectedPayload ||
+          curr.merkleRoot !== expectedMerkle ||
+          curr.currentHash !== expectedHash
+        ) {
+          return { ok: false, msg: `Chain broken at Block #${curr.index}` };
+        }
+      }
+      return { ok: true, msg: `100% Valid (${state.chain.length} blocks verified)` };
+    }
+
+    async function verifyChainUI() {
+      const res = await verifyChainCore();
+      lastVerifyOk = res.ok;
+      el('verifyResult').textContent = res.msg;
+      el('inspStatus').textContent = res.msg;
+      const badge = el('inspBadge');
+      badge.textContent = res.ok ? 'Verified • Immutable' : 'Tampered • Check Chain';
+      badge.className = res.ok ? 'pill' : 'pill err';
+    }
+
+    async function runQuickScan() {
+      const res = await verifyChainCore();
+      lastVerifyOk = res.ok;
+      el('scanStatus').textContent = `Scan complete: ${res.msg} • Peers: ${state.peers.length}`;
+    }
+
+    async function createP2PPost(e) {
+      e.preventDefault();
+      const file = el('p2pMedia').files[0];
+      const media = await readFileAsDataURL(file);
+      const post = {
+        id: 'P-' + Date.now(),
+        category: el('p2pCat').value,
+        title: el('p2pTitle').value.trim(),
+        date: el('p2pDate').value,
+        location: el('p2pLoc').value.trim(),
+        price: Number(el('p2pPrice').value),
+        counterparty: el('p2pCounterparty').value.trim() || 'Peer Deal',
+        desc: el('p2pDesc').value.trim(),
+        media,
+        mediaType: file ? file.type : null,
+        status: 'ACTIVE'
+      };
+      state.posts.unshift(post);
+      state.chats[post.id] = [];
+      activePostId = post.id;
+      e.target.reset();
+      togglePostForm();
+      await save();
+    }
+
+    async function startDealChat(postId) {
+      state.chats[postId] = state.chats[postId] || [];
+      activePostId = postId;
+      await save();
+      openTab('messages');
+      markActiveChatSeen();
+    }
+
+    function selectThread(postId) {
+      activePostId = postId;
+      markActiveChatSeen();
+      renderThreads();
+      renderChat();
+    }
+
+    function markActiveChatSeen() {
+      if (!activePostId || !state.chats[activePostId]) return;
+      let changed = false;
+      state.chats[activePostId].forEach(m => {
+        if (!m.seen) { m.seen = true; changed = true; }
+      });
+      if (changed) save();
+    }
+
+    async function sendMessage() {
+      const inp = el('chatInput');
+      if (!activePostId || !inp.value.trim()) return;
+      state.chats[activePostId] = state.chats[activePostId] || [];
+      state.chats[activePostId].push({
+        sender: state.profile.name,
+        text: inp.value.trim(),
+        time: new Date().toLocaleTimeString(),
+        seen: false
+      });
+      inp.value = '';
+      el('chatStatus').textContent = '';
+      await save();
+    }
+
+    async function completeDealAndHash() {
+      const post = state.posts.find(p => p.id === activePostId);
+      if (!post) return (el('chatStatus').textContent = 'কোনো চ্যাট সিলেক্ট করা হয়নি।');
+      if (post.status === 'SOLD') return (el('chatStatus').textContent = 'এই ডিলটি ইতিমধ্যে সম্পন্ন হয়েছে।');
+      const transcript = state.chats[post.id] || [];
+      const blk = await appendBlock('P2P_AUTO_DEAL', {
+        postId: post.id,
+        title: post.title,
+        cashPrice: post.price,
+        counterparty: post.counterparty,
+        operator: state.profile.handle,
+        transcript
+      });
+      post.status = 'SOLD';
+      post.blockIndex = blk.index;
+      await save();
+      el('chatStatus').textContent = `ডিল সম্পন্ন! পোস্টটি ফিড থেকে সরে গেছে এবং Block #${blk.index} এ লক হয়েছে।`;
+    }
+
+    async function createManualBlock() {
+      const file = el('blkFile').files[0];
+      const fileData = file ? await readFileAsDataURL(file) : null;
+      const fileHash = fileData ? await sha256(fileData) : null;
+      const payload = {
+        title: el('blkTitle').value.trim(),
+        data: el('blkData').value.trim(),
+        fileName: file ? file.name : null,
+        fileHash
+      };
+      if (!payload.title && !payload.data && !fileHash) {
+        el('blkStatus').textContent = 'কিছু তথ্য বা ফাইল দিন।';
+        return;
+      }
+      const blk = await appendBlock('MANUAL_ENTRY', payload, el('blkDate').value || null);
+      el('blkTitle').value = el('blkData').value = el('blkDate').value = '';
+      el('blkFile').value = '';
+      el('blkStatus').textContent = `Block #${blk.index} স্থায়ীভাবে যুক্ত হয়েছে।`;
+      openTab('inspector');
+    }
+
+    async function publishBlog() {
+      const title = el('blogTitle').value.trim();
+      const body = el('blogBody').value.trim();
+      const category = el('blogCategory').value || 'Tech';
+      const date = el('blogDate').value || new Date().toISOString().slice(0, 10);
+      if (!title || !body) return (el('blogStatus').textContent = 'শিরোনাম ও লেখা দুটোই দিন।');
+      const blk = await appendBlock('BLOG_ANCHOR', { title, category, date, body }, date);
+      state.blogs.unshift({ title, category, date, body, blockIndex: blk.index });
+      el('blogTitle').value = el('blogBody').value = '';
+      el('blogStatus').textContent = `Block #${blk.index} এ অ্যাংকর করা হয়েছে।`;
+      await save();
+    }
+
+    async function addContact() {
+      const name = el('contactName').value.trim();
+      const handle = el('contactHandle').value.trim();
+      const status = el('contactStatus').value || 'Online';
+      if (!name) return;
+      state.contacts.unshift({ id: 'C-' + Date.now(), name, handle: handle || '@peer', status });
+      el('contactName').value = el('contactHandle').value = '';
+      await save();
+    }
+
+    function openContactChat(name) {
+      const activePost = state.posts.find(p => p.status === 'ACTIVE');
+      if (activePost) {
+        activePostId = activePost.id;
+        openTab('messages');
+        return;
+      }
+      openTab('p2p');
+      el('postForm').style.display = 'block';
+      el('p2pCounterparty').value = name;
+    }
+
+    async function addPeer() {
+      const name = el('peerName').value.trim();
+      const endpoint = el('peerId').value.trim();
+      if (!name || !endpoint) return;
+      state.peers.unshift({ id: 'N-' + Date.now(), name, endpoint, addedAt: new Date().toISOString().slice(0, 10) });
+      el('peerName').value = el('peerId').value = '';
+      await save();
+    }
+
+    function inspectBlock(idx) {
+      inspectedIndex = idx;
+      openTab('inspector');
+    }
+
+    function copyInspectorHash() {
+      const b = state.chain.find(x => x.index === inspectedIndex) || state.chain[state.chain.length - 1];
+      if (!b) return;
+      navigator.clipboard?.writeText(b.currentHash);
+      el('inspStatus').textContent = 'Hash কপি করা হয়েছে।';
+    }
+
+    async function unlockVault() {
+      const pin = el('vaultPin').value;
+      if (!pin) return (el('vaultStatus').textContent = 'PIN দিন।');
+      try {
+        const plain = state.vaultCipher ? await decryptVaultText(pin, state.vaultCipher) : '';
+        vaultKey = pin;
+        el('vaultArea').style.display = 'block';
+        el('vaultNote').value = plain;
+        el('vaultStatus').textContent = 'Vault unlocked.';
+        renderAll();
+      } catch (_) {
+        el('vaultStatus').textContent = 'ভুল PIN।';
+      }
+    }
+
+    function lockVault() {
+      vaultKey = null;
+      el('vaultPin').value = '';
+      el('vaultNote').value = '';
+      el('vaultArea').style.display = 'none';
+      el('vaultStatus').textContent = 'Vault locked.';
+      renderAll();
+    }
+
+    async function saveVaultNote() {
+      if (!vaultKey) return (el('vaultStatus').textContent = 'আগে Vault unlock করুন।');
+      state.vaultCipher = await encryptVaultText(vaultKey, el('vaultNote').value);
+      await save();
+      el('vaultStatus').textContent = 'AES-GCM encrypted note saved.';
+    }
+
+    function copyVaultDigest() {
+      if (!state.vaultCipher?.ctHex) return;
+      navigator.clipboard?.writeText(state.vaultCipher.ctHex.slice(0, 64));
+      el('vaultStatus').textContent = 'Cipher digest কপি করা হয়েছে।';
+    }
+
+    async function applyLanguage(lang) {
+      state.lang = lang;
+      await save();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bb-blockchain-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      el('backupStatus').textContent = 'JSON ব্যাকআপ ডাউনলোড হয়েছে।';
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || !Array.isArray(parsed.chain) || !Array.isArray(parsed.posts)) {
+            return (el('backupStatus').textContent = 'অবৈধ ব্যাকআপ ফাইল।');
+          }
+          state = {
+            profile: parsed.profile || { name: 'Operator', handle: '@operator', avatar: null },
+            torEnabled: !!parsed.torEnabled,
+            notifEnabled: parsed.notifEnabled !== false,
+            appLockPinHash: parsed.appLockPinHash || null,
+            posts: parsed.posts,
+            peers: Array.isArray(parsed.peers) ? parsed.peers : [],
+            contacts: Array.isArray(parsed.contacts) ? parsed.contacts : [],
+            chats: parsed.chats || {},
+            chain: parsed.chain,
+            blogs: parsed.blogs || [],
+            vaultCipher: parsed.vaultCipher || null,
+            lang: parsed.lang || 'bn'
+          };
+          await save();
+          el('backupStatus').textContent = 'ব্যাকআপ রিস্টোর হয়েছে।';
+        } catch (_) {
+          el('backupStatus').textContent = 'JSON পড়তে সমস্যা হয়েছে।';
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function renderP2P() {
+      const q = (el('p2pSearch').value || '').toLowerCase();
+      const activePosts = state.posts.filter(p => p.status === 'ACTIVE');
+      el('p2pList').innerHTML = activePosts
+        .filter(p => (p2pFilterCat === 'All' || p.category === p2pFilterCat))
+        .filter(p => p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q))
+        .map(p => {
+          const hasChat = (state.chats[p.id] || []).length > 0;
+          return `
+            <div class="card">
+              ${p.media ? (p.mediaType && p.mediaType.startsWith('video')
+                ? `<video class="media-preview" src="${esc(p.media)}" controls></video>`
+                : `<img class="media-preview" src="${esc(p.media)}" alt="${esc(p.title)}" />`) : ''}
+              <div class="row"><strong>${esc(p.title)}</strong><span class="pill">৳${esc(p.price)}</span></div>
+              <p>${esc(p.category)} • ${esc(p.location)} • ${esc(p.date || 'N/A')}</p>
+              <p>Peer: ${esc(p.counterparty)}</p>
+              <p>${esc(p.desc)}</p>
+              <div class="steps">
+                <div class="step done">Posted</div>
+                <div class="step ${hasChat ? 'done' : ''}">Accepted</div>
+                <div class="step">Done</div>
+                <div class="step">Hashed</div>
+              </div>
+              <button style="margin-top:6px;width:100%" class="btn" type="button" onclick="startDealChat('${esc(p.id)}')">Message & Accept</button>
+            </div>
+          `;
+        }).join('') || '<div class="card"><p>কোনো অ্যাক্টিভ P2P পোস্ট নেই।</p></div>';
+    }
+
+    function renderBlogs() {
+      const q = (el('blogSearch').value || '').toLowerCase();
+      const rows = state.blogs
+        .filter(b => blogFilterCat === 'All' || (b.category || 'Tech') === blogFilterCat)
+        .filter(b => b.title.toLowerCase().includes(q) || b.body.toLowerCase().includes(q));
+      el('blogList').innerHTML = rows.map(b => `
+        <div class="card">
+          <div class="row"><strong>${esc(b.title)}</strong><span class="tag">${esc(b.category || 'Tech')}</span></div>
+          <p>${esc(b.date)} • Anchored on Block #${esc(b.blockIndex)}</p>
+          <p>${esc(b.body)}</p>
+        </div>
+      `).join('') || '<div class="card"><p>কোনো ব্লগ নেই।</p></div>';
+    }
+
+    function renderContacts() {
+      const q = (el('contactSearch').value || '').toLowerCase();
+      const rows = state.contacts
+        .filter(c => contactFilter === 'All' || (c.status || 'Online') === contactFilter)
+        .filter(c => c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q));
+      el('contactList').innerHTML = rows.map(c => `
+        <div class="thread-item" onclick="openContactChat('${esc(c.name)}')">
+          <div class="avatar">${esc(initials(c.name))}</div>
+          <div style="flex:1">
+            <div class="row"><strong>${esc(c.name)}</strong><span class="tag"><span class="${c.status === 'Offline' ? 'dot-off' : 'dot-ok'}"></span> ${esc(c.status || 'Online')}</span></div>
+            <p>${esc(c.handle)}</p>
+          </div>
+          <span class="tag">Chat</span>
+        </div>
+      `).join('') || '<p>কোনো কন্টাক্ট নেই।</p>';
+    }
+
+    function renderPeers() {
+      el('peerList').innerHTML = state.peers.map(n => `
+        <div class="thread-item">
+          <div class="avatar">${esc(initials(n.name))}</div>
+          <div style="flex:1">
+            <div class="row"><strong>${esc(n.name)}</strong><span class="pill">Saved</span></div>
+            <div class="hash">${esc(n.endpoint)}</div>
+          </div>
+        </div>
+      `).join('') || '<p>কোনো Peer Node যুক্ত করা হয়নি।</p>';
+    }
+
+    function renderThreads() {
+      const filteredPosts = state.posts.filter(p => msgMode === 'chats' ? p.status === 'ACTIVE' : p.status === 'SOLD');
+      const list = el('threadList');
+      if (!filteredPosts.length) {
+        list.innerHTML = `<p>${msgMode === 'chats' ? 'কোনো অ্যাক্টিভ চ্যাট নেই।' : 'কোনো সম্পন্ন ডিল রিকোয়েস্ট/আর্কাইভ নেই।'}</p>`;
+        return;
+      }
+      if (!activePostId || !filteredPosts.some(p => p.id === activePostId)) {
+        activePostId = filteredPosts[0].id;
+      }
+      list.innerHTML = filteredPosts.map(p => {
+        const msgs = state.chats[p.id] || [];
+        const last = msgs[msgs.length - 1];
+        const unread = msgs.filter(m => !m.seen).length;
+        return `
+          <div class="thread-item ${p.id === activePostId ? 'active' : ''}" onclick="selectThread('${esc(p.id)}')">
+            <div class="avatar">${esc(initials(p.counterparty))}</div>
+            <div style="flex:1;min-width:0">
+              <div class="row"><strong>${esc(p.counterparty)}</strong><span class="tag">${esc(p.status)}</span></div>
+              <p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last ? esc(last.text) : esc(p.title)}</p>
+            </div>
+            ${unread ? `<span class="badge">${unread}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChat() {
+      const post = state.posts.find(p => p.id === activePostId);
+      if (!post) {
+        el('chatHeaderName').textContent = 'কোনো চ্যাট সিলেক্ট করা হয়নি';
+        el('chatHeaderSub').textContent = 'P2P পোস্ট থেকে Message & Accept চাপুন';
+        el('chatHeaderAvatar').textContent = '--';
+        el('chatBox').innerHTML = '<p>কথোপকথন শুরু করুন।</p>';
+        return;
+      }
+      el('chatHeaderName').textContent = `${post.counterparty} • ${post.title}`;
+      el('chatHeaderSub').textContent = `৳${post.price} • ${post.status}`;
+      el('chatHeaderAvatar').textContent = initials(post.counterparty);
+
+      const msgs = state.chats[post.id] || [];
+      el('chatBox').innerHTML = msgs.map(m => `
+        <div class="msg me">
+          <div>${esc(m.text)}</div>
+          <small style="color:var(--muted)">${esc(m.sender)} • ${esc(m.time)} • ${m.seen ? 'Seen' : 'Sent'}</small>
+        </div>
+      `).join('') || '<p>কথোপকথন শুরু করুন।</p>';
+    }
+
+    function renderInspector() {
+      const b = state.chain.find(x => x.index === inspectedIndex) || state.chain[state.chain.length - 1];
+      if (!b) {
+        el('inspCube').textContent = '#0';
+        el('inspectorDetails').innerHTML = '<p>কোনো ব্লক নেই।</p>';
+        return;
+      }
+      el('inspCube').textContent = `#${b.index}`;
+      el('inspectorDetails').innerHTML = `
+        <p><strong>Block Height:</strong> #${esc(b.index)}</p>
+        <p><strong>Source:</strong> ${esc(b.source)}</p>
+        <p><strong>Timestamp:</strong> ${esc(b.timestamp)}</p>
+        <div class="hash"><strong>Current Hash:</strong> ${esc(b.currentHash)}</div>
+        <div class="hash"><strong>Previous Hash:</strong> ${esc(b.previousHash)}</div>
+        <div class="hash"><strong>Payload Hash:</strong> ${esc(b.payloadHash)}</div>
+        <div class="hash"><strong>Merkle Proof:</strong> ${esc(b.merkleRoot || 'N/A')}</div>
+        <div class="payload-box">${esc(JSON.stringify(b.payload, null, 2))}</div>
+      `;
+    }
+
+    function renderAll() {
+      document.documentElement.lang = state.lang || 'bn';
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      el('langSelect').value = state.lang || 'bn';
+      el('torToggle').checked = !!state.torEnabled;
+      el('torLabel').textContent = `Local privacy flag: ${state.torEnabled ? 'ON' : 'OFF'}`;
+      el('notifToggle').checked = state.notifEnabled !== false;
+
+      el('homeName').textContent = state.profile.name || 'Operator';
+      el('homeHandle').textContent = `${state.profile.handle || '@operator'} • Local Node`;
+      setAvatar(el('homeAvatar'), state.profile.avatar, state.profile.name);
+
+      el('drawerName').textContent = state.profile.name || 'Operator';
+      el('drawerHandle').textContent = state.profile.handle || '@operator';
+      setAvatar(el('drawerAvatar'), state.profile.avatar, state.profile.name);
+
+      el('profName').value = state.profile.name || '';
+      el('profHandle').value = state.profile.handle || '';
+
+      const activePosts = state.posts.filter(p => p.status === 'ACTIVE');
+      el('statPosts').textContent = activePosts.length;
+      el('statBlocks').textContent = state.chain.length;
+      el('statPeers').textContent = state.peers.length;
+      el('statVault').textContent = vaultKey ? 'Unlocked' : 'Locked';
+      el('vaultDial').textContent = vaultKey ? 'OPEN' : 'LOCKED';
+      el('vaultLayerInfo').textContent = `✓ AES-GCM Encrypted • ${state.appLockPinHash ? '✓ Multi-Layer PIN Active' : '• Set App PIN in Settings'}`;
+      const unread = Object.values(state.chats).flat().filter(m => !m.seen).length;
+      el('statUnread').textContent = unread;
+      el('chainStatus').textContent = `${db ? 'IndexedDB' : 'Fallback'} • ${state.chain.length} Blocks`;
+
+      const last = state.chain[state.chain.length - 1];
+      el('latestBlockBox').innerHTML = last
+        ? `<strong>Block #${esc(last.index)}</strong> • <span class="tag">${esc(last.source)}</span><div class="hash">${esc(last.currentHash)}</div>`
+        : '<p>এখনও কোনো ব্লক তৈরি হয়নি।</p>';
+
+      const approxBytes = new Blob([JSON.stringify(state)]).size;
+      el('storageStats').textContent = `Storage: ${(approxBytes / 1024).toFixed(1)} KB (${db ? 'IndexedDB + Fallback' : 'LocalStorage Fallback'})`;
+
+      renderP2P();
+      renderPeers();
+      renderThreads();
+      renderChat();
+      renderInspector();
+      renderBlogs();
+      renderContacts();
+
+      el('ledgerList').innerHTML = [...state.chain].reverse().map(b => `
+        <div class="card" style="cursor:pointer" onclick="inspectBlock(${Number(b.index)})">
+          <div class="row"><strong>Block #${esc(b.index)}</strong><span class="tag">${esc(b.source)}</span></div>
+          <p>Time: ${esc(b.timestamp)}</p>
+          <div class="hash">Hash: ${esc(b.currentHash)}</div>
+          <div class="hash">Prev: ${esc(b.previousHash)}</div>
+        </div>
+      `).join('') || '<div class="card"><p>কোনো ব্লক নেই।</p></div>';
+    }
+
+    (async function init() {
+      db = await openIDB();
+      const saved = await idbGet();
+      if (saved && typeof saved === 'object') {
+        state = {
+          profile: saved.profile || { name: 'Operator', handle: '@operator', avatar: null },
+          torEnabled: !!saved.torEnabled,
+          notifEnabled: saved.notifEnabled !== false,
+          appLockPinHash: saved.appLockPinHash || null,
+          posts: Array.isArray(saved.posts) ? saved.posts : [],
+          peers: Array.isArray(saved.peers) ? saved.peers : [],
+          contacts: Array.isArray(saved.contacts) ? saved.contacts : [],
+          chats: saved.chats && typeof saved.chats === 'object' ? saved.chats : {},
+          chain: Array.isArray(saved.chain) ? saved.chain : [],
+          blogs: Array.isArray(saved.blogs) ? saved.blogs : [],
+          vaultCipher: saved.vaultCipher || null,
+          lang: saved.lang || 'bn'
+        };
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
